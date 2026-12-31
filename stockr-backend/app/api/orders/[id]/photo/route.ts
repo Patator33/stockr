@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { logAction } from '@/lib/audit';
+import { readBodyLimited } from '@/lib/readBody';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,10 +47,8 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
   if (!user) return unauthorized();
   const { id } = await params;
 
-  const tooBig = () => NextResponse.json({ error: 'Photo trop lourde (5 Mo maximum)' }, { status: 413 });
-  if (Number(req.headers.get('content-length') ?? 0) > MAX_BYTES) return tooBig();
-  const data = Buffer.from(await req.arrayBuffer());
-  if (data.length > MAX_BYTES) return tooBig();
+  const data = await readBodyLimited(req, MAX_BYTES);
+  if (!data) return NextResponse.json({ error: 'Photo trop lourde (5 Mo maximum)' }, { status: 413 });
   const mimeType = detectImageType(data);
   if (!mimeType) return NextResponse.json({ error: "Ce fichier n'est pas une image JPEG, PNG ou WebP" }, { status: 400 });
 

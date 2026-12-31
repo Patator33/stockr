@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../_auth';
-import { wGet, wFetch, clearWebToken, getWebToken } from '../_api';
+import { wGet, wFetch, clearWebToken } from '../_api';
 
 interface UserProfile { id: string; email: string; role: string; createdAt: string; }
 interface AuditLog { id: string; userEmail?: string | null; action: string; details?: string | null; createdAt: string; }
@@ -156,9 +156,8 @@ export default function SettingsPage() {
   };
 
   const downloadBackup = () => {
-    const token = getWebToken();
-    fetch('/api/backup', { headers: token ? { Authorization: `Bearer ${token}` } : {} })
-      .then(r => r.blob())
+    wFetch('/api/backup')
+      .then(r => { if (!r.ok) throw new Error(); return r.blob(); })
       .then(blob => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -176,10 +175,9 @@ export default function SettingsPage() {
     setRestoring(true);
     setBackupMsg('');
     try {
-      const token = getWebToken();
-      const res = await fetch('/api/backup', {
+      const res = await wFetch('/api/backup', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/octet-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        headers: { 'Content-Type': 'application/octet-stream' },
         body: await file.arrayBuffer(),
       });
       const d = await res.json();

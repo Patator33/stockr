@@ -29,7 +29,7 @@ npm run dev                 # http://localhost:3000
 | Variable | Rôle |
 |---|---|
 | `DATABASE_URL` | Chemin SQLite. Dev : `file:./prisma/dev.db`. Docker : `file:/app/data/stockr.db`. |
-| `SESSION_SECRET` | Secret de session, 64 caractères aléatoires. **À changer en production.** |
+| `SESSION_SECRET` | Signe les connexions : 64 caractères aléatoires, à garder secret. **Obligatoire en production** : le serveur refuse de démarrer s'il est absent, trop court (moins de 32) ou laissé à la valeur d'exemple. Le changer déconnecte tout le monde. Une connexion dure 90 jours. |
 | `COOKIE_SECURE` | `true` derrière HTTPS (production), `false` en HTTP local. |
 | `N8N_API_KEY` | Clé que n8n envoie dans l'en-tête `X-API-Key` (ou `Authorization: Bearer`). Sans elle, les appels n8n sont refusés. |
 

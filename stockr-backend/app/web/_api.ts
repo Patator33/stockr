@@ -20,7 +20,14 @@ export async function wFetch(path: string, options: RequestInit = {}): Promise<R
     ...(options.headers as Record<string, string>),
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
-  return fetch(path, { ...options, headers });
+  const res = await fetch(path, { ...options, headers });
+  // Session expirée ou refusée : retour à la connexion. Le jeton est comparé, car une réponse
+  // tardive ne doit pas effacer une connexion faite entre-temps.
+  if (res.status === 401 && token && getWebToken() === token) {
+    clearWebToken();
+    if (window.location.pathname !== '/web/login') window.location.replace('/web/login');
+  }
+  return res;
 }
 
 export async function wGet<T>(path: string): Promise<T> {

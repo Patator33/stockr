@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, getToken } from '../api';
+import { api, getToken, SESSION_EXPIRED } from '../api';
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
@@ -26,6 +26,12 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
         setChecking(false);
       }
     })();
+  }, [navigate]);
+
+  useEffect(() => {
+    const onExpired = () => navigate('/login', { replace: true });
+    window.addEventListener(SESSION_EXPIRED, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED, onExpired);
   }, [navigate]);
 
   if (checking) {

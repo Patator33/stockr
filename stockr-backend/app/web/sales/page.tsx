@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { wGet, wFetch, getWebToken } from '../_api';
+import { wGet, wFetch } from '../_api';
 
 interface Sale { id: string; variantId: string; locationId: string; supplierId?: string | null; quantity: number; unitSalePrice: number; unitCostPrice: number; unitShippingCost: number; vatRate: number; notes?: string | null; createdAt: string; variant?: { name: string; product: { name: string } }; location?: { name: string }; supplier?: { id: string; name: string } | null; returns?: { id: string; quantity: number; reason?: string | null }[]; order?: { id: string; customerName?: string | null; customerEmail?: string | null } | null; }
 interface Supplier { id: string; name: string; }
@@ -120,16 +120,16 @@ export default function SalesPage() {
     const params = new URLSearchParams();
     if (exportFrom) params.set('from', exportFrom);
     if (exportTo)   params.set('to',   exportTo);
-    const token = getWebToken();
     const url = `/api/export/sales?${params}`;
-    fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
-      .then(r => r.blob())
+    wFetch(url)
+      .then(r => { if (!r.ok) throw new Error(); return r.blob(); })
       .then(blob => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `ventes_${new Date().toISOString().slice(0, 10)}.csv`;
         a.click();
-      });
+      })
+      .catch(() => alert("L'export a échoué. Réessayez."));
   };
 
   return (

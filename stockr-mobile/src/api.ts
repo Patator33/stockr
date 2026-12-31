@@ -2,6 +2,8 @@ import { Preferences } from '@capacitor/preferences';
 
 const SERVER_KEY = 'stockr_server_url';
 const TOKEN_KEY = 'stockr_token';
+/** Émis quand le serveur refuse la session : AuthGuard ramène à l'écran de connexion. */
+export const SESSION_EXPIRED = 'stockr:session-expired';
 
 export async function getServerUrl(): Promise<string> {
   const { value } = await Preferences.get({ key: SERVER_KEY });
@@ -33,7 +35,14 @@ async function apiFetch(path: string, options: RequestInit = {}): Promise<Respon
     ...(options.headers as Record<string, string>),
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
-  return fetch(`${base}${path}`, { ...options, headers });
+  const res = await fetch(`${base}${path}`, { ...options, headers });
+  // Session expirée ou refusée : retour à la connexion. Le jeton est comparé, car une réponse
+  // tardive ne doit pas effacer une connexion faite entre-temps.
+  if (res.status === 401 && token && (await getToken()) === token) {
+    await clearToken();
+    window.dispatchEvent(new Event(SESSION_EXPIRED));
+  }
+  return res;
 }
 
 async function get<T>(path: string): Promise<T> {
