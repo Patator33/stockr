@@ -48,6 +48,7 @@ Le workflow GitHub contient aussi une étape optionnelle qui appelle un webhook 
 - **Sauvegarde automatique SMB** : Réglages > Sauvegarde automatique (admin). Snapshot SQLite envoyé sur un partage Samba, `smbclient` est installé dans l'image.
 - **Webhooks** : Réglages. URL « nouvelle commande », et URL « relance expédition ».
 - **Relance d'expédition à 16h** : l'endpoint `GET /api/cron/shipping-reminder` (en-tête `X-API-Key`) envoie le webhook de relance pour chaque commande non expédiée dont la date limite est aujourd'hui. Il faut le déclencher chaque jour à 16h : dans n8n, un nœud *Schedule Trigger* puis un nœud *HTTP Request* GET vers cette URL. (Ce workflow n'est pas fourni dans `n8n/` : il n'existait pas au moment de l'export.)
+- **Photo du papier d'expédition** : une photo par commande (`GET`, `PUT`, `DELETE /api/orders/[id]/photo`), stockée dans la base SQLite (table `OrderPhoto`), donc incluse dans les sauvegardes. Compter quelques centaines de Ko par commande.
 - **Suivi de livraison** : `POST /api/orders/tracking-update` (clé API), appelé par le workflow n8n Colissimo.
 
 ## 2. Application Android (`stockr-mobile`)
@@ -100,6 +101,7 @@ Déjà générées dans `android/app/src/main/res/`. Pour les refaire depuis `em
 
 - `appId` : `com.stockr.app`, `minSdkVersion` 23 (exigé par ML Kit), `compileSdk` 34.
 - Scanner : plugin `@capacitor-mlkit/barcode-scanning` (écran de scan Google ; le module est téléchargé par Android au premier usage). Repli sur `html5-qrcode` si indisponible.
+- Lecture du numéro de colis sur la photo du papier : `@pantrist/capacitor-plugin-ml-kit-text-recognition` (module Google téléchargé par Android à l'installation, lecture faite sur le téléphone). L'extraction est dans `src/trackingNumber.ts`, testée par `npm test` (Node 22.18+).
 - Pour une version « release » signée avec une clé dédiée, il faut ajouter une `signingConfig` dans `android/app/build.gradle` : non fait à ce jour.
 
 ## 3. Automatisations n8n (`n8n/`)

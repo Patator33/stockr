@@ -15,6 +15,8 @@ const ACTION_LABELS: Record<string, string> = {
   'order.shipped':   'Commande expédiée',
   'order.prepared':  'Commande préparée',
   'order.delete':    'Commande supprimée',
+  'order.photo':     'Photo du papier enregistrée',
+  'order.photo.delete': 'Photo du papier supprimée',
 };
 
 export default function SettingsPage() {

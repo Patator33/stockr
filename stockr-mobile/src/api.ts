@@ -168,6 +168,19 @@ export const api = {
     list: (status?: string) => get<Order[]>(`/api/orders${status ? `?status=${status}` : ''}`),
     get: (id: string) => get<Order>(`/api/orders/${id}`),
     updateStatus: (id: string, status: string, trackingRef?: string | null) => patch<Order>(`/api/orders/${id}`, { status, ...(trackingRef !== undefined ? { trackingRef } : {}) }),
+    updateTracking: (id: string, trackingRef: string) => patch<Order>(`/api/orders/${id}`, { trackingRef }),
+    photo: async (id: string): Promise<Blob> => {
+      const res = await apiFetch(`/api/orders/${id}/photo`);
+      if (!res.ok) throw new Error(`${res.status}`);
+      return res.blob();
+    },
+    uploadPhoto: async (id: string, photo: Blob): Promise<void> => {
+      const res = await apiFetch(`/api/orders/${id}/photo`, { method: 'PUT', body: photo, headers: { 'Content-Type': 'image/jpeg' } });
+      if (res.ok) return;
+      // Un serveur pas encore mis à jour répond par une page HTML, pas par du JSON.
+      const data = await res.json().catch(() => null) as { error?: string } | null;
+      throw new Error(data?.error || (res.status === 404 ? 'le serveur Stockr doit être mis à jour' : `erreur ${res.status}`));
+    },
     updateItemScanned: (orderId: string, itemId: string, scanned: number) =>
       patch<OrderItem>(`/api/orders/${orderId}`, { itemId, scanned }),
     updateLocation: (orderId: string, locationId: string) =>
@@ -450,6 +463,7 @@ export interface Order {
   deliveryDetail?: string | null;
   deliveryUpdatedAt?: string | null;
   locationId?: string | null;
+  photo?: { updatedAt: string } | null;
   items: OrderItem[];
   createdAt: string;
   updatedAt: string;

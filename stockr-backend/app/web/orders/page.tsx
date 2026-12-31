@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react';
 import { wGet, wFetch } from '../_api';
 import { DELIVERY } from '@/lib/delivery';
+import PaperPhoto from './PaperPhoto';
 
 interface OrderItem { id: string; variantName: string; quantity: number; scanned: number; barcode?: string | null; variantId?: string | null; variant?: { name: string; product?: { name: string } } | null; }
-interface Order { id: string; status: string; customerName?: string | null; customerEmail?: string | null; notes?: string | null; shippingDate?: string | null; trackingRef?: string | null; deliveryStatus?: string | null; deliveryDetail?: string | null; deliveryUpdatedAt?: string | null; locationId?: string | null; items: OrderItem[]; createdAt: string; }
+interface Order { id: string; status: string; customerName?: string | null; customerEmail?: string | null; notes?: string | null; shippingDate?: string | null; trackingRef?: string | null; deliveryStatus?: string | null; deliveryDetail?: string | null; deliveryUpdatedAt?: string | null; locationId?: string | null; photo?: { updatedAt: string } | null; items: OrderItem[]; createdAt: string; }
 interface Location { id: string; name: string; isDefault?: boolean; }
 interface Variant { id: string; name: string; barcode?: string | null; supplierRef?: string | null; }
 
@@ -308,6 +309,8 @@ export default function OrdersPage() {
               {selected.deliveryUpdatedAt && <span style={{ fontSize: '0.7rem', color: '#64748b' }}>maj {new Date(selected.deliveryUpdatedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>}
             </div>
           )}
+
+          <PaperPhoto key={selected.id} orderId={selected.id} updatedAt={selected.photo?.updatedAt ?? null} onChange={refresh} />
 
           <div>
             <label style={{ fontSize: '0.75rem', color: '#64748b', display: 'block', marginBottom: '0.25rem' }}>Zone de stockage</label>

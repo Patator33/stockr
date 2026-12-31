@@ -18,7 +18,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const { id } = await params;
   const order = await prisma.order.findUnique({
     where: { id },
-    include: { items: { include: { variant: { include: { product: true } } } } },
+    include: { items: { include: { variant: { include: { product: true } } } }, photo: { select: { updatedAt: true } } },
   });
   if (!order) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   return NextResponse.json(order);
@@ -35,7 +35,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const order = await prisma.order.update({
       where: { id },
       data: { locationId: body.locationId || null },
-      include: { items: { include: { variant: { include: { product: true } } } } },
+      include: { items: { include: { variant: { include: { product: true } } } }, photo: { select: { updatedAt: true } } },
     });
     return NextResponse.json(order);
   }
@@ -104,7 +104,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const order = await prisma.order.update({
       where: { id },
       data,
-      include: { items: { include: { variant: { include: { product: true } } } } },
+      include: { items: { include: { variant: { include: { product: true } } } }, photo: { select: { updatedAt: true } } },
     });
     if (body.status) {
       await logAction(session.userId, session.userEmail, `order.${body.status}`, `Commande ${id.slice(0, 8)}`);

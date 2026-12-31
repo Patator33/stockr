@@ -4,6 +4,7 @@ import { api, type Order, type OrderItem } from '../api';
 import { scanBarcode } from '../components/BarcodeScanner';
 import PullToRefresh from '../components/PullToRefresh';
 import ConfirmModal from '../components/ConfirmModal';
+import PaperPhoto from '../components/PaperPhoto';
 import { useOrders } from '../hooks/useOrders';
 
 function statusLabel(s: string) {
@@ -402,9 +403,13 @@ export default function Orders() {
             </button>
           )}
 
+          {(selectedOrder.photo || ['confirmed', 'prepared', 'shipped'].includes(selectedOrder.status)) && (
+            <PaperPhoto key={selectedOrder.id} order={selectedOrder} onOrderChange={setSelectedOrder} onNumber={setTrackingInput} />
+          )}
+
           {(selectedOrder.status === 'prepared' || selectedOrder.status === 'confirmed') && (
             <div style={{ background: 'rgba(34,197,94,0.05)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '0.75rem', padding: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
-              <label style={{ fontSize: '0.75rem', color: '#94a3b8' }}>N° de suivi (scanner ou saisir, optionnel)</label>
+              <label style={{ fontSize: '0.75rem', color: '#94a3b8' }}>N° de suivi (photo, scan ou saisie, optionnel)</label>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <input
                   value={trackingInput}

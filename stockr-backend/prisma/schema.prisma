@@ -185,8 +185,18 @@ model Order {
   location        StorageLocation? @relation(fields: [locationId], references: [id])
   items           OrderItem[]
   sales           Sale[]
+  photo           OrderPhoto?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
+}
+
+// Photo du papier d'expédition. Table à part : la liste des commandes ne charge jamais l'image.
+model OrderPhoto {
+  orderId   String   @id
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  data      Bytes
+  mimeType  String
+  updatedAt DateTime @updatedAt
 }
 
 model OrderItem {

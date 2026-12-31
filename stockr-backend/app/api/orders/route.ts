@@ -12,6 +12,7 @@ export async function GET(req: NextRequest) {
       items: {
         include: { variant: { include: { product: true } } },
       },
+      photo: { select: { updatedAt: true } },
     },
     orderBy: { createdAt: 'desc' },
   });
